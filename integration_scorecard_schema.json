@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/sendoeth/pf-integration-scorecard/integration_scorecard_schema.json",
+  "title": "Consumer Integration Scorecard",
+  "description": "Unified consumer integration health from 5 canonical consumer tool outputs with cross-consistency analysis.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scorecard_meta",
+    "artifact_sources",
+    "subsystem_grades",
+    "consistency_checks",
+    "overall_verdict",
+    "content_hash"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "scorecard_meta": {
+      "$ref": "#/$defs/scorecard_meta"
+    },
+    "artifact_sources": {
+      "$ref": "#/$defs/artifact_sources"
+    },
+    "subsystem_grades": {
+      "$ref": "#/$defs/subsystem_grades"
+    },
+    "consistency_checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/consistency_check"
+      },
+      "minItems": 4
+    },
+    "overall_verdict": {
+      "$ref": "#/$defs/overall_verdict"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  },
+  "$defs": {
+    "scorecard_meta": {
+      "type": "object",
+      "required": ["generated_at", "generator_version"],
+      "properties": {
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "generator_version": {
+          "const": "1.0.0"
+        },
+        "rerun_command": {
+          "type": "string"
+        }
+      }
+    },
+    "artifact_sources": {
+      "type": "object",
+      "required": ["backtest", "tuner", "forensics", "health_monitor", "acceptance_test"],
+      "additionalProperties": false,
+      "properties": {
+        "backtest": { "$ref": "#/$defs/artifact_source" },
+        "tuner": { "$ref": "#/$defs/artifact_source" },
+        "forensics": { "$ref": "#/$defs/artifact_source" },
+        "health_monitor": { "$ref": "#/$defs/artifact_source" },
+        "acceptance_test": { "$ref": "#/$defs/artifact_source" }
+      }
+    },
+    "artifact_source": {
+      "type": "object",
+      "required": ["source_url", "local_path", "generated_at"],
+      "properties": {
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "local_path": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": ["string", "null"]
+        },
+        "report_id": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "subsystem_grades": {
+      "type": "object",
+      "required": ["backtest", "tuner", "forensics", "health_monitor", "acceptance_test"],
+      "additionalProperties": false,
+      "properties": {
+        "backtest": { "$ref": "#/$defs/subsystem_grade" },
+        "tuner": { "$ref": "#/$defs/subsystem_grade" },
+        "forensics": { "$ref": "#/$defs/subsystem_grade" },
+        "health_monitor": { "$ref": "#/$defs/subsystem_grade" },
+        "acceptance_test": { "$ref": "#/$defs/subsystem_grade" }
+      }
+    },
+    "subsystem_grade": {
+      "type": "object",
+      "required": ["score", "grade", "tool_verdict", "key_metrics", "assessment"],
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "grade": {
+          "$ref": "#/$defs/grade_enum"
+        },
+        "tool_verdict": {
+          "type": "string"
+        },
+        "tool_confidence": {
+          "type": ["number", "null"]
+        },
+        "key_metrics": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "assessment": {
+          "type": "string"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "consistency_check": {
+      "type": "object",
+      "required": [
+        "check_id",
+        "description",
+        "tools_compared",
+        "outcome",
+        "explanation"
+      ],
+      "properties": {
+        "check_id": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "tools_compared": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "outcome": {
+          "enum": ["CONSISTENT", "CONFLICT", "PARTIAL", "SKIPPED"]
+        },
+        "tolerance": {
+          "type": ["number", "null"]
+        },
+        "max_delta": {
+          "type": ["number", "null"]
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "investigation_path": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "overall_verdict": {
+      "type": "object",
+      "required": [
+        "readiness",
+        "composite_score",
+        "grade",
+        "subsystem_summary",
+        "consistency_summary",
+        "caveats",
+        "recommendation"
+      ],
+      "properties": {
+        "readiness": {
+          "enum": ["READY", "READY_WITH_CAVEATS", "NOT_READY"]
+        },
+        "composite_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "grade": {
+          "$ref": "#/$defs/grade_enum"
+        },
+        "subsystem_summary": {
+          "type": "object",
+          "properties": {
+            "A": { "type": "integer" },
+            "B": { "type": "integer" },
+            "C": { "type": "integer" },
+            "D": { "type": "integer" },
+            "F": { "type": "integer" }
+          }
+        },
+        "consistency_summary": {
+          "type": "object",
+          "required": ["total_checks", "consistent", "conflicts", "partial", "skipped"],
+          "properties": {
+            "total_checks": { "type": "integer" },
+            "consistent": { "type": "integer" },
+            "conflicts": { "type": "integer" },
+            "partial": { "type": "integer" },
+            "skipped": { "type": "integer" }
+          }
+        },
+        "worst_subsystem": {
+          "type": "string"
+        },
+        "caveats": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "recommendation": {
+          "type": "string"
+        }
+      }
+    },
+    "grade_enum": {
+      "enum": ["A", "B", "C", "D", "F"]
+    }
+  }
+}
